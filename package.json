@@ -9,10 +9,14 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "axios": "^1.22.0",
+    "bootstrap": "^5.3.9",
     "react": "19.2.8",
-    "react-dom": "19.2.8"
+    "react-dom": "19.2.8",
+    "react-router-dom": "^7.18.7",
+    "validator": "^13.15.35"
   },
   "devDependencies": {
-    "vite": "8.0.13"
+    "vite": "8.4.1"
   }
 }
