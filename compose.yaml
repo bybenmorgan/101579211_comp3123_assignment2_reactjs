@@ -1,0 +1,49 @@
+name: comp3123-assignment2
+
+services:
+  mongo:
+    image: mongo:7.0.48
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "quit(db.adminCommand({ ping: 1 }).ok === 1 ? 0 : 1)"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  backend:
+    build:
+      context: ../101579211_comp3123_assignment2_backend
+    environment:
+      PORT: "8090"
+      MONGODB_URI: mongodb://mongo:27017/comp3123_assignment2
+      CORS_ORIGIN: http://localhost:5173
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in the frontend .env file}
+      UPLOAD_DIR: /app/uploads
+    ports:
+      - "127.0.0.1:8090:8090"
+    volumes:
+      - profile-uploads:/app/uploads
+    depends_on:
+      mongo:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8090/health').then(response => process.exit(response.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  frontend:
+    build:
+      context: .
+      args:
+        VITE_API_BASE_URL: http://localhost:8090
+    ports:
+      - "127.0.0.1:5173:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  mongo-data:
+  profile-uploads:
