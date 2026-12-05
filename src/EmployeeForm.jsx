@@ -152,7 +152,7 @@ export default function EmployeeForm({ employee }) {
         setErrors(Object.fromEntries(details.map(({ field, message }) => [field, message])));
       }
       const failure = apiErrorMessage(error, 'Could not save the employee.');
-      if (file && [413, 415].includes(error.response?.status)) {
+      if (file && error.response?.status === 413) {
         setErrors({ profile_picture: failure });
       }
       setMessage(failure);
