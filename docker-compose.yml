@@ -11,6 +11,20 @@ services:
       timeout: 5s
       retries: 12
 
+  mongo-express:
+    image: mongo-express:1.0.2
+    environment:
+      ME_CONFIG_MONGODB_URL: mongodb://mongo:27017/comp3123_assignment2
+      ME_CONFIG_BASICAUTH: "true"
+      ME_CONFIG_BASICAUTH_USERNAME: viewer
+      ME_CONFIG_BASICAUTH_PASSWORD: ${MONGO_EXPRESS_PASSWORD:?Set MONGO_EXPRESS_PASSWORD in the frontend .env file}
+      ME_CONFIG_OPTIONS_READONLY: "true"
+    ports:
+      - "127.0.0.1:8081:8081"
+    depends_on:
+      mongo:
+        condition: service_healthy
+
   backend:
     build:
       context: ../101579211_comp3123_assignment2_backend
